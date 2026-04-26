@@ -20,7 +20,7 @@ RUN docker-php-ext-enable pdo_mysql mysqli
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     apt-get install -y nodejs
 
-# Ustawienie właściciela folderów dla www-data (recursive)
-RUN find /var/www -type d -exec chmod 755 {} \; 2>/dev/null || true && \
-    find /var/www -type f -exec chmod 644 {} \; 2>/dev/null || true && \
+# Ustawienie uprawnień dla www-data (bez zmiany właściciela)
+RUN find /var/www -type d -exec chmod 775 {} \; 2>/dev/null || true && \
+    find /var/www -type f -exec chmod 664 {} \; 2>/dev/null || true && \
     chown -R www-data:www-data /var/www 2>/dev/null || true
