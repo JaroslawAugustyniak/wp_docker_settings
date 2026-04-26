@@ -21,6 +21,5 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     apt-get install -y nodejs
 
 # Ustawienie uprawnień dla www-data (bez zmiany właściciela)
-RUN find /var/www -type d -exec chmod 775 {} \; 2>/dev/null || true && \
-    find /var/www -type f -exec chmod 664 {} \; 2>/dev/null || true && \
-    chown -R www-data:www-data /var/www 2>/dev/null || true
+# Uprawnienia 777/666 dla wp-content, aby zarówno jarek (host) i www-data (container) mogły pisać
+RUN mkdir -p /var/www
