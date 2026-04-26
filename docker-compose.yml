@@ -1,0 +1,79 @@
+services:
+  nginx:
+    container_name: wp_nginx
+    image: nginx:alpine
+    expose:
+      - "80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/sites:/etc/nginx/conf.d:ro
+      - ../feniks:/var/www/feniks
+      - ../inwenta:/var/www/inwenta
+      - ../agebreaker:/var/www/agebreaker
+      - ../better:/var/www/better
+      - ../workloggerlp:/var/www/workloggerlp
+      - ../xl24:/var/www/xl24
+      - ../hagi:/var/www/hagi
+      - ../smieci:/var/www/smieci
+      - ../zajac:/var/www/zajac
+      - ../portfolio-api:/var/www/portfolio-api
+    depends_on:
+      - php
+    networks:
+      - wp
+      - nginx-proxy-network
+    environment:
+      - VIRTUAL_HOST=inwenta.localhost,feniks.localhost,agebreaker.localhost,better.localhost,workloggerlp.localhost,xl24.localhost,hagi.localhost,smieci.localhost,zajac.localhost,portfolio-api.localhost
+
+  php:
+    build:
+      context: ./php
+    container_name: wp_php
+    volumes:
+      - ../feniks:/var/www/feniks
+      - ../inwenta:/var/www/inwenta
+      - ../agebreaker:/var/www/agebreaker
+      - ../better:/var/www/better
+      - ../workloggerlp:/var/www/workloggerlp
+      - ../xl24:/var/www/xl24
+      - ../hagi:/var/www/hagi
+      - ../smieci:/var/www/smieci
+      - ../zajac:/var/www/zajac
+      - ../portfolio-api:/var/www/portfolio-api
+    networks:
+      - wp
+
+  mysql:
+    container_name: wp_mysql
+    ports:
+    - "3309:3309"
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d
+      - ./mysql/conf.d:/etc/mysql/conf.d
+    networks:
+      - wp
+
+  node-dev:
+    build:
+      context: ./php
+    container_name: wp_node_dev
+    working_dir: /var/www/xl24/wp-content/themes/envo-storefront-child
+    volumes:
+      - ../xl24:/var/www/xl24
+    depends_on:
+      - php
+    networks:
+      - wp
+    command: sh -c "npm install && npm run dev"
+
+volumes:
+  mysql_data:
+
+networks:
+  wp:
+  nginx-proxy-network:
+    external: true
