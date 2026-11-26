@@ -4,6 +4,8 @@ services:
     image: nginx:alpine
     expose:
       - "80"
+    labels:
+      - "com.github.nginxproxy.nginx_proxy.client_max_body_size=8G"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/sites:/etc/nginx/conf.d:ro
@@ -17,18 +19,28 @@ services:
       - ../smieci:/var/www/smieci
       - ../zajac:/var/www/zajac
       - ../portfolio-api:/var/www/portfolio-api
+      - ../alkomity:/var/www/alkomity
+      - ../pracoumilacze:/var/www/pracoumilacze
+      - ../rehaborto:/var/www/rehaborto
+      - ../konferencjesim:/var/www/konferencjesim
+      - ../cmo:/var/www/cmo      
+      - ../ted:/var/www/ted      
+      
     depends_on:
       - php
+      - php83
+      - php85
     networks:
       - wp
       - nginx-proxy-network
     environment:
-      - VIRTUAL_HOST=inwenta.localhost,feniks.localhost,agebreaker.localhost,better.localhost,workloggerlp.localhost,xl24.localhost,hagi.localhost,smieci.localhost,zajac.localhost,portfolio-api.localhost
+      - VIRTUAL_HOST=inwenta.localhost,feniks.localhost,agebreaker.localhost,better.localhost,workloggerlp.localhost,xl24.localhost,hagi.localhost,smieci.localhost,zajac.localhost,portfolio-api.localhost,alkomity.localhost,pracoumilacze.localhost,rehaborto.localhost,konferencjesim.localhost,cmo.localhost,ted.localhost
 
   php:
     build:
       context: ./php
     container_name: wp_php
+    user: "1000:1000"
     volumes:
       - ../feniks:/var/www/feniks
       - ../inwenta:/var/www/inwenta
@@ -40,6 +52,45 @@ services:
       - ../smieci:/var/www/smieci
       - ../zajac:/var/www/zajac
       - ../portfolio-api:/var/www/portfolio-api
+      - ../alkomity:/var/www/alkomity
+      - ../pracoumilacze:/var/www/pracoumilacze
+      - ../rehaborto:/var/www/rehaborto
+      - ../konferencjesim:/var/www/konferencjesim
+      - ../cmo:/var/www/cmo
+      - ../ted:/var/www/ted
+    networks:
+      - wp
+
+  php83:
+    build:
+      context: ./php
+      args:
+        PHP_VERSION: "8.3"
+    container_name: wp_php83
+    user: "1000:1000"
+    volumes:
+      - ../konferencjesim:/var/www/konferencjesim
+      - ../cmo:/var/www/cmo
+    networks:
+      - wp
+
+  php85:
+    build:
+      context: ./php
+      args:
+        PHP_VERSION: "8.5"
+    container_name: wp_php85
+    user: "1000:1000"
+    volumes:
+      - ../ted:/var/www/ted
+    networks:
+      - wp
+
+  redis:
+    container_name: wp_redis
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
     networks:
       - wp
 
@@ -72,8 +123,11 @@ services:
 
 volumes:
   mysql_data:
+  redis_data:
 
 networks:
   wp:
+    external: true
+    name: wp
   nginx-proxy-network:
     external: true
